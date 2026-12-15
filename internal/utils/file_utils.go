@@ -11,13 +11,15 @@ import (
 	"runtime"
 	"strings"
 	"time"
+
+	goblet_fs "github.com/sneha-afk/goblet/fs"
 )
 
 type PathInfo struct {
 	Exists     bool
 	IsDir      bool
 	IsSymlink  bool
-	TargetPath string // If this is a symlink, what is is pointing to?
+	TargetPath string // If this is a symlink, what is it pointing to?
 }
 
 // GOOS defined locally for easy testing
@@ -116,19 +118,12 @@ func CleanPath(raw string, useRelative bool) (string, error) {
 	}
 
 	// 2. Expand env vars
-	ret := os.ExpandEnv(normalized)
+	expanded := os.ExpandEnv(normalized)
 
 	// 3. Handle tilde expansion
-	if strings.HasPrefix(ret, "~") {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return "", err
-		}
-		if ret == "~" {
-			ret = home
-		} else if ret[1] == '/' || ret[1] == '\\' {
-			ret = filepath.Join(home, ret[2:])
-		}
+	ret, err := goblet_fs.ExpandHome(expanded)
+	if err != nil {
+		return "", err
 	}
 
 	// 4. Handle empty string special case
@@ -194,41 +189,6 @@ func ValidateSymlink(symlinkPath string) (bool, error) {
 	}
 
 	return true, nil
-}
-
-// GetCacheDir is similar to os.UserCacheDir, but always uses $XDG_CACHE_HOME if it is defined,
-// regardless of the OS. If this is not defined, the cache directory is that specified by
-// os.UserCacheDir. Note: does NOT guarantee the directory has been created yet.
-func GetCacheDir() (string, error) {
-	// Prioritize XDG_CACHE_HOME if it is defined
-	xdgCache := os.Getenv("XDG_CACHE_HOME")
-	if xdgCache != "" {
-		return filepath.Join(xdgCache, "trovl"), nil
-	}
-
-	base, err := os.UserCacheDir()
-	if err != nil {
-		return "", err
-	}
-	return filepath.Join(base, "trovl"), nil
-}
-
-// GetConfigDir returns the path to the trovl config directory.
-// It prioritizes $XDG_CONFIG_HOME if defined, otherwise falls back to ~/.config (on all OSes)
-// Note: this does NOT guarantee that the directory exists yet.
-func GetConfigDir() (string, error) {
-	// Prioritize XDG_CONFIG_HOME if set
-	xdgConfig := os.Getenv("XDG_CONFIG_HOME")
-	if xdgConfig != "" {
-		return filepath.Join(xdgConfig, "trovl"), nil
-	}
-
-	// Fallback to ~/.config
-	homeDir, err := os.UserHomeDir()
-	if err != nil {
-		return "", err
-	}
-	return filepath.Join(homeDir, ".config", "trovl"), nil
 }
 
 func CopyFile(src, dst string) error {

@@ -1,11 +1,12 @@
 module github.com/sneha-afk/trovl
 
-go 1.25.5
+go 1.26.1
 
 require (
 	github.com/deckarep/golang-set/v2 v2.8.0
 	github.com/lmittmann/tint v1.1.2
 	github.com/mattn/go-isatty v0.0.20
+	github.com/sneha-afk/goblet v0.1.2
 	github.com/spf13/cobra v1.10.2
 )
 

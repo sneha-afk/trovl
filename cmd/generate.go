@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/sneha-afk/goblet/xdg"
 	"github.com/sneha-afk/trovl/internal/manifests"
 	"github.com/sneha-afk/trovl/internal/utils"
 	"github.com/spf13/cobra"
@@ -68,7 +69,7 @@ var generateCmd = &cobra.Command{
 				generate(path)
 			}
 		} else {
-			configDir, err := utils.GetConfigDir()
+			configDir, err := xdg.ConfigDir("trovl")
 			if err != nil {
 				State.Logger.Error("Could not read config directory", "error", err)
 				os.Exit(1)

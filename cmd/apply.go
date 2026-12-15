@@ -4,8 +4,8 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/sneha-afk/goblet/xdg"
 	"github.com/sneha-afk/trovl/internal/manifests"
-	"github.com/sneha-afk/trovl/internal/utils"
 	"github.com/spf13/cobra"
 )
 
@@ -32,7 +32,7 @@ falling back to OS defaults. The backup directory is ` + "`$XDG_CACHE_HOME/trovl
 	Run: func(cmd *cobra.Command, args []string) {
 		// Find one of the default filepaths to apply
 		if len(args) <= 0 {
-			configDir, err := utils.GetConfigDir()
+			configDir, err := xdg.ConfigDir("trovl")
 			if err != nil {
 				State.Logger.Error("Could not read config directory", "error", err)
 			}

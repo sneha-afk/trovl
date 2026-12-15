@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"unicode"
 
+	"github.com/sneha-afk/goblet/xdg"
 	"github.com/sneha-afk/trovl/internal/state"
 	"github.com/sneha-afk/trovl/internal/utils"
 )
@@ -133,7 +134,7 @@ func Construct(s *state.TrovlState, targetPath, symlinkPath string) (Link, error
 			if shouldBackup {
 				backupDir := s.Options.BackupDir
 				if s.Options.BackupDir == "" {
-					cacheDir, err := utils.GetCacheDir()
+					cacheDir, err := xdg.CacheHome()
 					if err != nil {
 						return Link{}, fmt.Errorf("could not get cache directory: %v", err)
 					}

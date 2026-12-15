@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sneha-afk/goblet/xdg"
 	"github.com/sneha-afk/trovl/internal/state"
-	"github.com/sneha-afk/trovl/internal/utils"
 )
 
 var differentOS string
@@ -533,7 +533,7 @@ func TestApply(t *testing.T) {
 				// ordinary file
 				os.WriteFile(filepath.Join(tmpDir, "test_symlink"), []byte("existing"), 0644)
 
-				backupDir, err = utils.GetCacheDir()
+				backupDir, err = xdg.CacheHome()
 				if err != nil {
 					t.Errorf("could not setup backup directory: %v", err)
 					return
